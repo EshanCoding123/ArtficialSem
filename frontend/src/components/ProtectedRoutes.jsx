@@ -15,7 +15,7 @@ function ProtectedRoute({children}){
     const [isAuthorized,setIsAuthorized]=useState(null) 
 
     useEffect(()=>{
-        auth().catch(()=>setIsAuthorized(False))
+        auth().catch(()=>setIsAuthorized(false))
 
 
     },[])
@@ -26,20 +26,21 @@ function ProtectedRoute({children}){
             const res=await api.post("/api/token/refresh/",{refresh:refreshToken})
             if(res.status===200){
                 localStorage.setItem(ACCESS_TOKEN,res.data.access)
-                setIsAuthorized(True)
+                setIsAuthorized(true)
             }else{
-                setIsAuthorized(False)
+                setIsAuthorized(false)
             }
-        }catch{
+        }catch(error){
             console.log(error)
-            setIsAuthorized(False)
+            setIsAuthorized(false)
         }
     }
 
     const auth = async() => {
         const token = localStorage.getItem(ACCESS_TOKEN)
         if(!token){
-            setIsAuthorized(False)
+            setIsAuthorized(false)
+            return
         }
         const decoded=jwtDecode(token)
         const tokenExpiration=decoded.exp
@@ -47,7 +48,7 @@ function ProtectedRoute({children}){
         if(tokenExpiration<now){
             await refreshToken()
         }else{
-            setIsAuthorized(True)
+            setIsAuthorized(true)
         }
     }
     if(isAuthorized===null){
